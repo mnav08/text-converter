@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Text Converter</title>
-<meta name="description" content="Convert between TXT, Markdown, and HTML entirely in your browser.">
+<meta name="description" content="Convert between TXT, Markdown, HTML, Word (.docx), and RTF entirely in your browser.">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,7 @@
         </div>
       </div>
 
-      <input type="file" id="fileInput" class="visually-hidden" accept=".txt,.md,.html,.htm">
+      <input type="file" id="fileInput" class="visually-hidden" accept=".txt,.md,.html,.htm,.docx,.rtf">
 
       <div class="panes">
         <section class="pane" aria-labelledby="inputHeading">
@@ -69,8 +69,8 @@
             </span>
           </div>
           <div class="dropzone" id="dropzone">
-            <textarea class="code-area" id="inputText" placeholder="Paste text here, or drop a .txt, .md, or .html file" spellcheck="false"></textarea>
-            <p class="dropzone-hint">Drop a file anywhere in this pane, or use Choose file above.</p>
+            <textarea class="code-area" id="inputText" placeholder="Paste text here, or drop a .txt, .md, .html, .docx, or .rtf file" spellcheck="false"></textarea>
+            <p class="dropzone-hint">Drop a .txt, .md, .html, .docx, or .rtf file anywhere in this pane, or use Choose file above.</p>
           </div>
         </section>
 
