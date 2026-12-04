@@ -1125,14 +1125,19 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     txt: { md: txtToMarkdown, html: txtToHtml },
     md: { html: markdownToHtml },
     html: { md: htmlToMarkdown },
+    docx: { html: (text) => text, md: htmlToMarkdown },
+    rtf: {
+      md: (text) => txtToMarkdown(rtfToText(text)),
+      html: (text) => txtToHtml(rtfToText(text)),
+    },
   };
 
-  const FORMAT_LABELS = { txt: "TXT", md: "Markdown", html: "HTML" };
+  const FORMAT_LABELS = { txt: "TXT", md: "Markdown", html: "HTML", docx: "Word (.docx)", rtf: "RTF" };
   const DOWNLOAD_INFO = {
     md: { extension: "md", mimeType: "text/markdown" },
     html: { extension: "html", mimeType: "text/html" },
   };
-  const EXTENSION_TO_FORMAT = { txt: "txt", md: "md", html: "html", htm: "html" };
+  const EXTENSION_TO_FORMAT = { txt: "txt", md: "md", html: "html", htm: "html", docx: "docx", rtf: "rtf" };
 
   /* ---------- RTF -> plain text ---------- */
 
@@ -1352,23 +1357,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       reader.onload = () => {
         mammoth
           .convertToHtml({ arrayBuffer: reader.result })
-          .then((result) => applyLoadedInput(result.value, "html"))
+          .then((result) => applyLoadedInput(result.value, "docx"))
           .catch((error) => applyLoadedInput(`Could not read .docx file: ${error.message}`, null));
       };
       reader.readAsArrayBuffer(file);
-      return;
-    }
-
-    if (extension === "rtf") {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          applyLoadedInput(rtfToText(reader.result), "txt");
-        } catch (error) {
-          applyLoadedInput(`Could not read .rtf file: ${error.message}`, null);
-        }
-      };
-      reader.readAsText(file);
       return;
     }
 
