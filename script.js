@@ -1110,12 +1110,45 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return DOMPurify.sanitize(html);
   }
 
+  /* ---------- HTML post-processing ---------- */
+
+  const HEADING_DOWNGRADE = { 1: 2, 2: 3, 3: 4, 4: 4, 5: 4, 6: 4 };
+
+  function downgradeHeadings(container) {
+    const headings = container.querySelectorAll("h1, h2, h3, h4, h5, h6");
+    const hasH1 = container.querySelector("h1") !== null;
+    if (!hasH1) return;
+    headings.forEach((heading) => {
+      const level = Number(heading.tagName.slice(1));
+      const newLevel = HEADING_DOWNGRADE[level];
+      const replacement = document.createElement(`h${newLevel}`);
+      replacement.innerHTML = heading.innerHTML;
+      Array.from(heading.attributes).forEach((attr) => replacement.setAttribute(attr.name, attr.value));
+      heading.replaceWith(replacement);
+    });
+  }
+
+  function normalizeTables(container) {
+    container.querySelectorAll("table").forEach((table) => {
+      table.setAttribute("style", "border-collapse: collapse; width: 100.046%;");
+      table.setAttribute("border", "1");
+    });
+  }
+
+  function postProcessHtml(html) {
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    downgradeHeadings(container);
+    normalizeTables(container);
+    return container.innerHTML;
+  }
+
   function markdownToHtml(text) {
-    return DOMPurify.sanitize(marked.parse(text));
+    return postProcessHtml(DOMPurify.sanitize(marked.parse(text)));
   }
 
   function htmlToMarkdown(text) {
-    const sanitized = DOMPurify.sanitize(text);
+    const sanitized = postProcessHtml(DOMPurify.sanitize(text));
     const turndownService = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced" });
     turndownService.use(turndownPluginGfm.gfm);
     return turndownService.turndown(sanitized);
@@ -1125,7 +1158,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     txt: { md: txtToMarkdown, html: txtToHtml },
     md: { html: markdownToHtml },
     html: { md: htmlToMarkdown },
-    docx: { html: (text) => text, md: htmlToMarkdown },
+    docx: { html: (text) => postProcessHtml(text), md: htmlToMarkdown },
     rtf: {
       md: (text) => txtToMarkdown(rtfToText(text)),
       html: (text) => txtToHtml(rtfToText(text)),
@@ -1294,6 +1327,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   const fileInput = document.getElementById("fileInput");
   const chooseFileBtn = document.getElementById("chooseFileBtn");
   const convertBtn = document.getElementById("convertBtn");
+  const clearBtn = document.getElementById("clearBtn");
   const copyBtn = document.getElementById("copyBtn");
   const copyStatus = document.getElementById("copyStatus");
   const downloadBtn = document.getElementById("downloadBtn");
@@ -1420,6 +1454,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     outputCount.textContent = charLabel(outputText.value.length);
     pulseRoute();
     flashReceived();
+  });
+
+  /* ---------- Clear ---------- */
+
+  clearBtn.addEventListener("click", () => {
+    inputText.value = "";
+    outputText.value = "";
+    inputCount.textContent = charLabel(inputText.value.length);
+    outputCount.textContent = charLabel(outputText.value.length);
+    copyStatus.textContent = "";
   });
 
   /* ---------- Copy to clipboard ---------- */
